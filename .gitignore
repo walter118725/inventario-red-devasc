@@ -1,0 +1,11 @@
+# Credenciales: nunca se suben al repositorio
+.env
+
+# Entorno virtual y cachés de Python
+venv/
+__pycache__/
+*.pyc
+
+# Reportes generados en cada ejecución
+reportes/*
+!reportes/.gitkeep
