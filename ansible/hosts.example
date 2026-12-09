@@ -1,0 +1,3 @@
+# Copia este archivo como "hosts" y protégelo:  cp hosts.example hosts && chmod 600 hosts
+# Cambia ansible_host por la IP del router (comando en el router: show ip interface brief)
+CSR1kv ansible_user=cisco ansible_password=cisco123! ansible_host=192.168.56.101

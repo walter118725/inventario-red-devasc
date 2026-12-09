@@ -10,6 +10,7 @@ Uso:
   python3 inventario.py --fuente local     # solo la API local
   python3 inventario.py --fuente cisco     # solo el sandbox de Cisco
   python3 inventario.py --familia Routers  # filtra por familia
+  python3 inventario.py --webex            # además envía el resumen a Webex
 """
 
 import argparse
@@ -20,6 +21,7 @@ import config
 from cliente_api import ErrorAPI, consultar_inventario
 from procesamiento import detectar_alertas, filtrar_por_familia, normalizar, resumir
 from reportes_inventario import guardar_reportes, tabla, texto_resumen
+from webex import ErrorWebex, enviar_mensaje, mensaje_inventario
 
 
 def configurar_logs():
@@ -41,6 +43,8 @@ def leer_argumentos():
     parser.add_argument("--familia", help="Filtrar por familia, p. ej. Routers")
     parser.add_argument("--sin-reportes", action="store_true",
                         help="Solo mostrar en pantalla, sin generar archivos")
+    parser.add_argument("--webex", action="store_true",
+                        help="Enviar el resumen y las alertas al espacio de Webex")
     return parser.parse_args()
 
 
@@ -74,6 +78,12 @@ def main():
     if not args.sin_reportes:
         for ruta in guardar_reportes(config.CARPETA_REPORTES, fuente, dispositivos, resumen, alertas):
             logging.info("Reporte generado: %s", ruta.relative_to(config.RAIZ))
+
+    if args.webex:
+        try:
+            enviar_mensaje(mensaje_inventario(fuente, resumen, alertas))
+        except ErrorWebex as error:
+            logging.warning("No se pudo enviar a Webex: %s", error)
     return 0
 
 

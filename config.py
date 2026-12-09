@@ -51,6 +51,22 @@ LOCAL = {
     "verificar_ssl": True,
 }
 
+# --- Router IOS XE (CSR1000v) para RESTCONF, NETCONF y Ansible ---
+ROUTER = {
+    "host": os.getenv("ROUTER_HOST", "192.168.56.101"),
+    "usuario": os.getenv("ROUTER_USER", "cisco"),
+    "clave": os.getenv("ROUTER_PASSWORD", ""),
+    "puerto_restconf": int(os.getenv("ROUTER_RESTCONF_PORT", "443")),
+    "puerto_netconf": int(os.getenv("ROUTER_NETCONF_PORT", "830")),
+    "verificar_ssl": _bool(os.getenv("ROUTER_VERIFY_SSL", "false")),
+}
+
+# --- Cisco Webex: notificaciones del equipo de red ---
+WEBEX = {
+    "token": os.getenv("WEBEX_TOKEN", ""),
+    "sala": os.getenv("WEBEX_ROOM_ID", ""),
+}
+
 RUTA_TOKEN = "/dna/system/api/v1/auth/token"
 RUTA_DISPOSITIVOS = "/dna/intent/api/v1/network-device"
 TIMEOUT = int(os.getenv("TIMEOUT_SEGUNDOS", "10"))
