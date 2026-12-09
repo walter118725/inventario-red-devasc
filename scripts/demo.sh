@@ -177,9 +177,14 @@ EOF
     ;;
 jenkins)
     clear
-    paso "docker run -d -u root -p 8080:8080 -v jenkins-data:/var/jenkins_home -v \$(which docker):/usr/bin/docker -v /var/run/docker.sock:/var/run/docker.sock --name jenkins_server jenkins/jenkins:lts"
-    echo "Esperando a que Jenkins arranque..."; sleep 60
-    paso "docker exec jenkins_server cat /var/jenkins_home/secrets/initialAdminPassword"
+    # seccomp=unconfined: el Docker 19.03 de la DEVASC bloquea la llamada clone3 que usan
+    # las imágenes modernas (Java no podría crear hilos). Solo para este laboratorio.
+    paso "docker run -d -u root -p 8080:8080 --security-opt seccomp=unconfined -v jenkins-data:/var/jenkins_home -v \$(which docker):/usr/bin/docker -v /var/run/docker.sock:/var/run/docker.sock --name jenkins_server jenkins/jenkins:lts"
+    echo "Esperando a que Jenkins arranque (puede tardar varios minutos)..."
+    until docker exec jenkins_server test -f /var/jenkins_home/secrets/initialAdminPassword 2>/dev/null; do sleep 10; printf "."; done; echo
+    paso "docker ps --filter name=jenkins_server"
+    echo; echo "Clave inicial de Jenkins (doble clic sobre ella y Ctrl+Shift+C para copiarla):"
+    docker exec jenkins_server cat /var/jenkins_home/secrets/initialAdminPassword
     ;;
 10)
     clear

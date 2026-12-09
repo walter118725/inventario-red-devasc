@@ -31,11 +31,13 @@ Automatiza el **monitoreo** y la **configuración** de una infraestructura de re
                                                 │
        ┌────────────────────────┬───────────────┴──────────┬────────────────────┐
        ▼                        ▼                          ▼                    ▼
- Catalyst Center API     API local (Flask)        Router CSR1000v         Webex API
+ Catalyst Center API     API local (Flask)        Equipo IOS XE*          Webex API
  (inventario, HTTPS)     (respaldo)               RESTCONF :443           (mensajes al
                                                   NETCONF  :830            espacio del grupo)
                                                   SSH/Ansible :22
 ```
+\* Probado con un switch **Catalyst 9300 real** (IOS XE 17) del Cisco DevNet Sandbox, alcanzado por VPN.
+El mismo código funciona con el CSR1000v del laboratorio: solo cambian los datos de `ROUTER_*` en `.env`.
 
 ## Uso rápido (VM DEVASC)
 
@@ -48,18 +50,22 @@ python3 api_local/app.py &                     # API de respaldo
 python3 inventario.py --webex                  # inventario + aviso en Webex
 
 python3 automatizar_router.py estado           # RESTCONF: interfaces del router
-python3 automatizar_router.py configurar --loopback 100 --ip 10.100.100.1 --webex
-python3 automatizar_router.py revertir --loopback 100
-python3 automatizar_router.py netconf --interfaz GigabitEthernet1 --descripcion "Gestion DEVASC"
+python3 automatizar_router.py configurar --loopback 679 --ip 10.67.99.1 --mascara 255.255.255.255 --webex
+python3 automatizar_router.py netconf --interfaz Loopback679 --descripcion "IDAT-679901 NETCONF"
+python3 automatizar_router.py revertir --loopback 679 --webex
 
 cd ansible && cp hosts.example hosts && chmod 600 hosts
 ansible-playbook 01_respaldo_router.yaml
 ansible-playbook 02_configurar_router.yaml
 ansible-playbook 03_estado_router.yaml
+ansible-playbook 04_limpieza_router.yaml        # deja el equipo compartido como estaba
 
 docker build --target pruebas -t inventario-red:pruebas .   # CI local
 docker build --target final -t inventario-red:1.0 .
 docker run --rm --network host --env-file .env inventario-red:1.0 --fuente auto --webex
+
+bash scripts/demo.sh jenkins                   # levanta Jenkins en un contenedor
+bash scripts/configurar_jenkins.sh             # crea la credencial y el job (configuración como código)
 ```
 
 ## Seguridad
