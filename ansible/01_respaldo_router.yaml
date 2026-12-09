@@ -1,0 +1,18 @@
+---
+# Playbook 1: respaldo automático de la configuración del router
+- name: RESPALDO AUTOMATICO DE LA RUNNING-CONFIG
+  hosts: CSR1kv
+  gather_facts: false
+  connection: local
+
+  tasks:
+    - name: OBTENER LA RUNNING-CONFIG
+      ios_command:
+        commands:
+          - show running-config
+      register: config
+
+    - name: GUARDAR EL RESPALDO EN ./backups/ CON FECHA
+      copy:
+        content: "{{ config.stdout[0] }}"
+        dest: "backups/show_run_{{ inventory_hostname }}_{{ lookup('pipe', 'date +%Y%m%d_%H%M%S') }}.txt"

@@ -1,0 +1,23 @@
+---
+# Playbook 3: verificación de estado (se puede ejecutar todos los días)
+- name: VERIFICACION DE ESTADO DEL ROUTER
+  hosts: CSR1kv
+  gather_facts: false
+  connection: local
+
+  tasks:
+    - name: CONSULTAR VERSION, INTERFACES Y TIEMPO ACTIVO
+      ios_command:
+        commands:
+          - show version | include uptime|Version
+          - show ip interface brief
+      register: estado
+
+    - name: MOSTRAR EL ESTADO EN PANTALLA
+      debug:
+        var: estado.stdout_lines
+
+    - name: GUARDAR REPORTE DE ESTADO
+      copy:
+        content: "{{ estado.stdout | join('\n\n') }}"
+        dest: "ios_configurations/estado_{{ inventory_hostname }}.txt"

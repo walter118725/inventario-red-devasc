@@ -1,2 +1,4 @@
 requests>=2.22,<3
 flask>=2.0,<3
+ncclient>=0.6.9
+defusedxml>=0.7

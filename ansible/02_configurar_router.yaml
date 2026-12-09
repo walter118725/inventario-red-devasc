@@ -1,0 +1,43 @@
+---
+# Playbook 2: aplica la configuración estándar del equipo de red y la verifica.
+# El router del sandbox de Cisco es compartido: solo se crean objetos propios con
+# el prefijo IDAT-679901 y no se toca la interfaz de gestión (GigabitEthernet1).
+- name: CONFIGURACION ESTANDAR DEL ROUTER
+  hosts: CSR1kv
+  gather_facts: false
+  connection: local
+
+  vars:
+    loopback_gestion: "Loopback6798"
+    loopback_ip: "10.67.98.1 255.255.255.255"
+    loopback_ipv6: "2001:db8:679::1/128"
+
+  tasks:
+    - name: CREAR LOOPBACK DE GESTION CON IPv4 E IPv6
+      ios_config:
+        parents: "interface {{ loopback_gestion }}"
+        lines:
+          - description IDAT-679901 Gestion - configurada con Ansible
+          - ip address {{ loopback_ip }}
+          - ipv6 address {{ loopback_ipv6 }}
+
+    - name: VERIFICAR INTERFACES IPv4 E IPv6
+      ios_command:
+        commands:
+          - show ip interface brief | include Loopback6798|Interface
+          - show ipv6 interface brief Loopback6798
+      register: salida
+
+    - name: VALIDAR QUE LOS CAMBIOS ESTEN APLICADOS
+      assert:
+        that:
+          - "loopback_gestion in salida.stdout[0]"
+          - "'10.67.98.1' in salida.stdout[0]"
+          - "'2001:DB8:679::1' in salida.stdout[1]"
+        success_msg: "Verificación correcta: Loopback con IPv4 e IPv6 aplicada"
+        fail_msg: "La configuración no se aplicó como se esperaba"
+
+    - name: GUARDAR LA EVIDENCIA EN ./ios_configurations/
+      copy:
+        content: "{{ salida.stdout | join('\n\n') }}"
+        dest: "ios_configurations/verificacion_{{ inventory_hostname }}.txt"

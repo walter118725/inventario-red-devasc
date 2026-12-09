@@ -1,0 +1,12 @@
+---
+# Playbook 4: deja el router compartido como estaba (borra la loopback del proyecto)
+- name: LIMPIEZA DEL ROUTER COMPARTIDO
+  hosts: CSR1kv
+  gather_facts: false
+  connection: local
+
+  tasks:
+    - name: ELIMINAR LA LOOPBACK DEL PROYECTO
+      ios_config:
+        lines:
+          - no interface Loopback6798

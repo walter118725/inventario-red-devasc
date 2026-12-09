@@ -1,11 +1,20 @@
 # Credenciales: nunca se suben al repositorio
 .env
+ansible/hosts
 
 # Entorno virtual y cachés de Python
 venv/
 __pycache__/
 *.pyc
 
-# Reportes generados en cada ejecución
+# Archivos generados en cada ejecución
 reportes/*
 !reportes/.gitkeep
+ansible/backups/*
+!ansible/backups/.gitkeep
+ansible/ios_configurations/*
+!ansible/ios_configurations/.gitkeep
+
+# Cualquier copia del .env (solo se sube la plantilla .env.example)
+.env.*
+!.env.example

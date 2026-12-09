@@ -1,0 +1,12 @@
+# Nada sensible ni innecesario entra a la imagen
+.env
+.git
+.gitignore
+venv
+__pycache__
+*.pyc
+reportes
+ansible
+scripts
+*.md
+Jenkinsfile
